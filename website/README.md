@@ -27,5 +27,5 @@ Set `VITE_DELTA_URL` to point the Play links and the live results at another Del
 ## Deploy
 
 `docker compose up -d --build` from this folder, or a Portainer stack pointing at it.
-The site listens on port 8090; route argus.aitaneuh.com to it from the reverse proxy.
+The site listens on port `PORT` (default 8090); route argus.aitaneuh.com to it from the reverse proxy.
 The build argument `DELTA_URL` (default https://delta.aitaneuh.com) sets where Delta is.
