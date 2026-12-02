@@ -1,0 +1,31 @@
+# Hashed files never change; pages are always checked
+map $uri $argus_cache {
+    ~^/assets/  "public, max-age=31536000, immutable";
+    default     "no-cache";
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    gzip on;
+    gzip_types text/css application/javascript image/svg+xml application/json;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options DENY always;
+    add_header Content-Security-Policy "default-src 'self'; connect-src 'self' ${DELTA_URL}; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+
+    add_header Cache-Control $argus_cache always;
+
+    location /assets/ {
+        try_files $uri =404;
+    }
+
+    # Every other path is a page of the app
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

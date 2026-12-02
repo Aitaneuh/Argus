@@ -1,0 +1,11 @@
+# Portainer stack for argus.aitaneuh.com. Put your reverse proxy in front of port 8090.
+services:
+  argus-website:
+    build:
+      context: .
+      args:
+        VITE_DELTA_URL: ${DELTA_URL:-https://delta.aitaneuh.com}
+    container_name: argus-website
+    ports:
+      - '8090:80'
+    restart: unless-stopped

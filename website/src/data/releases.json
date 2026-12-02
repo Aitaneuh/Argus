@@ -1,0 +1,108 @@
+[
+  {
+    "tag": "v6",
+    "name": "Argus v6",
+    "publishedAt": "2026-11-16T08:02:39Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v6",
+    "assets": [
+      {
+        "name": "argus_v6_x64.exe",
+        "size": 4589947,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v6/argus_v6_x64.exe"
+      },
+      {
+        "name": "gm2001.bin",
+        "size": 486656,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v6/gm2001.bin"
+      }
+    ]
+  },
+  {
+    "tag": "v5",
+    "name": "Argus v5",
+    "publishedAt": "2026-11-16T07:27:18Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v5",
+    "assets": [
+      {
+        "name": "argus_v5_x64.exe",
+        "size": 4585153,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v5/argus_v5_x64.exe"
+      },
+      {
+        "name": "gm2001.bin",
+        "size": 486656,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v5/gm2001.bin"
+      }
+    ]
+  },
+  {
+    "tag": "v4",
+    "name": "Argus v4",
+    "publishedAt": "2026-11-16T01:19:39Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v4",
+    "assets": [
+      {
+        "name": "argus_v4_x64.exe",
+        "size": 4578722,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v4/argus_v4_x64.exe"
+      },
+      {
+        "name": "gm2001.bin",
+        "size": 486656,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v4/gm2001.bin"
+      }
+    ]
+  },
+  {
+    "tag": "v3",
+    "name": "Argus v3",
+    "publishedAt": "2026-11-16T01:11:19Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v3",
+    "assets": [
+      {
+        "name": "argus_v3_x64.exe",
+        "size": 4508000,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v3/argus_v3_x64.exe"
+      }
+    ]
+  },
+  {
+    "tag": "v2",
+    "name": "Argus v2",
+    "publishedAt": "2026-05-03T14:54:38Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v2",
+    "assets": [
+      {
+        "name": "argus_v2_x64.exe",
+        "size": 1461787,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v2/argus_v2_x64.exe"
+      }
+    ]
+  },
+  {
+    "tag": "v1",
+    "name": "Argus v1",
+    "publishedAt": "2026-04-16T12:11:34Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v1",
+    "assets": [
+      {
+        "name": "argus_v1_x64.exe",
+        "size": 1424080,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v1/argus_v1_x64.exe"
+      }
+    ]
+  },
+  {
+    "tag": "v0",
+    "name": "Argus v0 (random)",
+    "publishedAt": "2026-04-14T23:57:35Z",
+    "url": "https://github.com/Aitaneuh/Argus/releases/tag/v0",
+    "assets": [
+      {
+        "name": "argus_v0_x64.exe",
+        "size": 1397179,
+        "url": "https://github.com/Aitaneuh/Argus/releases/download/v0/argus_v0_x64.exe"
+      }
+    ]
+  }
+]

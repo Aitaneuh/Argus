@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-paper: #f7f6f2;
+  --color-card: #ffffff;
+  --color-ink: #0f172a;
+  --color-ink-soft: #334155;
+  --color-muted: #64748b;
+  --color-line: #e2e0d8;
+  --color-night: #0b1120;
+  --color-night-soft: #1e293b;
+  --color-gold: #a16207;
+  --color-gold-bright: #eab308;
+  --color-gold-soft: #fef3c7;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Long-form text on the engine and about pages */
+.prose-argus p {
+  margin-top: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+}
+.prose-argus code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-gold-soft);
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+}
+
+/* Large screens (1440p and up): scale the whole site, every size is in rem */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+}
