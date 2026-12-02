@@ -16,17 +16,25 @@ async function copy() {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl bg-night text-slate-200">
-    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2">
-      <span class="text-xs font-medium uppercase tracking-wider text-slate-500">{{ label }}</span>
+  <div class="card overflow-hidden">
+    <div class="flex items-center justify-between border-b border-line px-4 py-1.5">
+      <span class="font-mono text-xs text-muted">{{ label }}</span>
       <button
         type="button"
-        class="cursor-pointer rounded px-2 py-1 text-xs text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+        class="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-2.5 font-mono text-xs text-fg-soft transition-colors hover:bg-surface-2 hover:text-fg"
+        :aria-label="copied ? 'Copied' : 'Copy to clipboard'"
         @click="copy"
       >
+        <svg v-if="!copied" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+        </svg>
+        <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         {{ copied ? 'Copied' : 'Copy' }}
       </button>
     </div>
-    <pre class="overflow-x-auto p-4 font-mono text-sm leading-relaxed"><code>{{ code }}</code></pre>
+    <pre class="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-fg-soft"><code>{{ code }}</code></pre>
   </div>
 </template>

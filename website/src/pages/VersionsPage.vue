@@ -1,74 +1,81 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
 import StrengthChart from '@/components/StrengthChart.vue'
 import { playUrl } from '@/config'
 import { VERSIONS, engineAsset, formatDate } from '@/data/versions'
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Every version</h1>
-    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-      Argus grows one idea at a time. Each version adds a technique, is measured, and is kept, so
-      you can download it, read its code or play against it.
-    </p>
+  <PageHeader eyebrow="Versions" title="Seven versions, one idea at a time">
+    Each version of Argus adds a technique, is measured, and is kept. Download any of them, read
+    its code, or play against it.
+  </PageHeader>
 
-    <figure class="mt-12 rounded-2xl border border-line bg-card p-6 sm:p-8">
-      <figcaption class="font-semibold">Estimated strength by version</figcaption>
-      <div class="mt-6">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+    <figure class="card p-5 sm:p-8">
+      <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-semibold">Estimated Elo by version</span>
+        <span class="font-mono text-xs text-muted">STS · native engine · ±150</span>
+      </figcaption>
+      <div class="mx-auto mt-6 max-w-4xl">
         <StrengthChart />
       </div>
       <p class="mt-4 text-sm leading-relaxed text-muted">
         Ratings come from the Strategic Test Suite: 1500 positions in 15 themes, 0.2 seconds each,
-        turned into a rough Elo estimate (about ±150). The first three versions score too low for
-        the estimate to mean anything.
+        turned into a rough Elo estimate. The first three versions score too low for the estimate to
+        mean anything.
       </p>
     </figure>
 
-    <ol class="relative mt-14 space-y-10 border-l-2 border-line pl-8">
-      <li v-for="version in VERSIONS" :id="version.tag" :key="version.tag" class="relative">
+    <ol class="relative mt-16 space-y-6 before:absolute before:top-2 before:bottom-2 before:left-[0.6rem] before:w-px before:bg-line-strong sm:before:left-[0.85rem]">
+      <li v-for="(version, index) in VERSIONS" :id="version.tag" :key="version.tag" class="relative scroll-mt-24 pl-8 sm:pl-12">
         <span
-          class="absolute -left-[2.6rem] top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-gold bg-paper"
+          class="absolute top-6 left-0 flex h-5 w-5 items-center justify-center rounded-full border bg-bg sm:left-1"
+          :class="index === 0 ? 'border-accent' : 'border-line-strong'"
           aria-hidden="true"
         >
-          <span class="h-2 w-2 rounded-full bg-gold" />
+          <span class="h-2 w-2 rounded-full" :class="index === 0 ? 'bg-accent' : 'bg-muted'" />
         </span>
-        <div class="rounded-2xl border border-line bg-card p-6">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 class="text-2xl font-bold">
-              {{ version.tag }}
-              <span class="ml-2 text-lg font-medium text-ink-soft">{{ version.title }}</span>
-            </h2>
-            <p class="font-mono text-sm">
-              <span v-if="version.sts" class="font-semibold"
-                >~{{ version.sts.elo }}
-                <span class="font-normal text-muted">· STS {{ version.sts.score }}%</span></span
-              >
-              <span v-else class="text-muted">{{ version.strength }}</span>
+        <article class="card p-6">
+          <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+            <div>
+              <h2 class="flex flex-wrap items-baseline gap-x-3 text-xl font-bold">
+                <span class="font-mono">{{ version.tag }}</span>
+                <span class="font-semibold text-fg-soft">{{ version.title }}</span>
+                <span v-if="index === 0" class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">latest</span>
+              </h2>
+              <p v-if="version.release" class="mt-1 font-mono text-xs text-muted">
+                {{ formatDate(version.release.publishedAt) }}
+              </p>
+            </div>
+            <p class="text-right font-mono">
+              <template v-if="version.sts">
+                <span class="text-lg font-semibold">~{{ version.sts.elo }}</span>
+                <span class="block text-xs text-muted">STS {{ version.sts.score }}%</span>
+              </template>
+              <span v-else class="text-sm text-muted">{{ version.strength }}</span>
             </p>
           </div>
-          <p v-if="version.release" class="mt-1 text-sm text-muted">
-            {{ formatDate(version.release.publishedAt) }}
-          </p>
-          <p class="mt-4 leading-relaxed text-ink-soft">{{ version.summary }}</p>
-          <ul class="mt-4 grid gap-2 sm:grid-cols-2">
-            <li v-for="point in version.highlights" :key="point" class="flex gap-2 text-sm leading-relaxed">
-              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
-              <span>{{ point }}</span>
+          <p class="mt-4 leading-relaxed text-fg-soft">{{ version.summary }}</p>
+          <ul class="mt-4 grid gap-x-6 gap-y-2 md:grid-cols-2">
+            <li v-for="point in version.highlights" :key="point" class="flex gap-2.5 text-sm leading-relaxed">
+              <span class="font-mono text-accent" aria-hidden="true">+</span>
+              <span class="text-fg-soft">{{ point }}</span>
             </li>
           </ul>
-          <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            <a :href="playUrl(version.tag)" class="text-gold hover:underline">Play this version →</a>
-            <a v-if="engineAsset(version)" :href="engineAsset(version)!.url" class="text-gold hover:underline">Download</a>
+          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
+            <a :href="playUrl(version.tag)" class="link">Play {{ version.tag }} →</a>
+            <a v-if="engineAsset(version)" :href="engineAsset(version)!.url" class="font-medium text-fg-soft transition-colors hover:text-fg">Download</a>
             <a
               v-if="version.release"
               :href="version.release.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-gold hover:underline"
+              class="font-medium text-fg-soft transition-colors hover:text-fg"
               >Release notes</a
             >
           </div>
-        </div>
+        </article>
       </li>
     </ol>
   </div>

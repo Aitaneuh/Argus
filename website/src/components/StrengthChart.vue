@@ -1,46 +1,46 @@
 <script setup lang="ts">
-// Estimated rating of each version, oldest to newest. Versions without an STS number get a short
-// muted bar, so the history stays complete.
+// Estimated rating of each version, oldest to newest, as a step line with points. Versions
+// without an STS number sit on the baseline with their label, so the history stays complete.
 import { computed } from 'vue'
 import { VERSIONS } from '@/data/versions'
 
-const props = defineProps<{ dark?: boolean }>()
-
 const WIDTH = 640
-const HEIGHT = 260
-const TOP = 32
+const HEIGHT = 280
+const LEFT = 44
+const RIGHT = 20
+const TOP = 30
 const BOTTOM = 36
 const MAX = 3000
+const GRID = [0, 1000, 2000, 3000]
 
-const bars = computed(() => {
+const y = (elo: number) => TOP + (HEIGHT - TOP - BOTTOM) * (1 - elo / MAX)
+
+const points = computed(() => {
   const versions = [...VERSIONS].reverse()
-  const slot = WIDTH / versions.length
-  const barWidth = Math.min(56, slot * 0.6)
+  const step = (WIDTH - LEFT - RIGHT) / (versions.length - 1)
   return versions.map((version, index) => {
     const elo = version.sts?.elo ?? null
-    const height = elo ? ((HEIGHT - TOP - BOTTOM) * elo) / MAX : 6
     return {
       tag: version.tag,
-      label: elo ? `~${elo}` : version.strength,
-      x: index * slot + (slot - barWidth) / 2,
-      y: HEIGHT - BOTTOM - height,
-      width: barWidth,
-      height,
-      center: index * slot + slot / 2,
-      rated: elo !== null,
+      elo,
+      label: elo ? `${elo}` : version.strength,
+      x: LEFT + index * step,
+      y: y(elo ?? 0),
     }
   })
+})
+
+const rated = computed(() => points.value.filter((point) => point.elo !== null))
+const line = computed(() => rated.value.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '))
+const area = computed(() => {
+  const first = rated.value[0]!
+  const last = rated.value[rated.value.length - 1]!
+  return `${line.value} L${last.x} ${y(0)} L${first.x} ${y(0)} Z`
 })
 
 const summary = VERSIONS.filter((version) => version.sts)
   .map((version) => `${version.tag} about ${version.sts!.elo}`)
   .join(', ')
-
-const colors = computed(() =>
-  props.dark
-    ? { bar: '#eab308', muted: '#334155', text: '#e2e8f0', sub: '#94a3b8', grid: '#1e293b' }
-    : { bar: '#a16207', muted: '#d6d3c9', text: '#0f172a', sub: '#64748b', grid: '#e2e0d8' },
-)
 </script>
 
 <template>
@@ -50,46 +50,50 @@ const colors = computed(() =>
     role="img"
     :aria-label="`Estimated rating by version: ${summary}. Earlier versions have no estimate.`"
   >
-    <line
-      v-for="elo in [1000, 2000, 3000]"
-      :key="elo"
-      x1="0"
-      :x2="WIDTH"
-      :y1="HEIGHT - BOTTOM - ((HEIGHT - TOP - BOTTOM) * elo) / MAX"
-      :y2="HEIGHT - BOTTOM - ((HEIGHT - TOP - BOTTOM) * elo) / MAX"
-      :stroke="colors.grid"
-      stroke-dasharray="3 5"
-    />
-    <g v-for="bar in bars" :key="bar.tag">
-      <rect
-        :x="bar.x"
-        :y="bar.y"
-        :width="bar.width"
-        :height="bar.height"
-        rx="4"
-        :fill="bar.rated ? colors.bar : colors.muted"
-      />
-      <text
-        :x="bar.center"
-        :y="bar.y - 8"
-        text-anchor="middle"
-        font-family="JetBrains Mono, monospace"
-        font-size="16"
-        :font-weight="bar.rated ? 600 : 400"
-        :fill="bar.rated ? colors.text : colors.sub"
-      >
-        {{ bar.label }}
-      </text>
-      <text
-        :x="bar.center"
-        :y="HEIGHT - 12"
-        text-anchor="middle"
-        font-family="IBM Plex Sans, sans-serif"
-        font-size="16"
-        :fill="colors.sub"
-      >
-        {{ bar.tag }}
-      </text>
+    <defs>
+      <linearGradient id="strength-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f2b53a" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#f2b53a" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g font-family="JetBrains Mono, monospace" font-size="13">
+      <g v-for="elo in GRID" :key="elo">
+        <line :x1="LEFT" :x2="WIDTH - RIGHT" :y1="y(elo)" :y2="y(elo)" stroke="#1a2230" />
+        <text v-if="elo" :x="LEFT - 10" :y="y(elo) + 4" text-anchor="end" fill="#7f899b">{{ elo }}</text>
+      </g>
+      <path :d="area" fill="url(#strength-fill)" />
+      <path :d="line" fill="none" stroke="#f2b53a" stroke-width="2.5" stroke-linejoin="round" />
+      <g v-for="point in points" :key="point.tag">
+        <circle
+          :cx="point.x"
+          :cy="point.y"
+          :r="point.elo ? 5 : 3.5"
+          :fill="point.elo ? '#06080c' : '#2a3446'"
+          :stroke="point.elo ? '#f2b53a' : 'none'"
+          stroke-width="2.5"
+        />
+        <text
+          v-if="point.elo"
+          :x="point.x"
+          :y="point.y - 14"
+          text-anchor="middle"
+          font-weight="600"
+          fill="#e8ebf1"
+        >
+          {{ point.label }}
+        </text>
+        <text
+          v-else
+          :x="point.x"
+          :y="point.y - 12"
+          text-anchor="middle"
+          font-size="11"
+          fill="#7f899b"
+        >
+          {{ point.label }}
+        </text>
+        <text :x="point.x" :y="HEIGHT - 10" text-anchor="middle" fill="#aab3c2">{{ point.tag }}</text>
+      </g>
     </g>
   </svg>
 </template>

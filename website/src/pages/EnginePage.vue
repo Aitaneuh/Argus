@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import CodeBlock from '@/components/CodeBlock.vue'
+import PageHeader from '@/components/PageHeader.vue'
 import { REPO_URL } from '@/config'
+import { SEARCH_LINES } from '@/data/search'
 
 const SECTIONS = [
   {
@@ -54,20 +56,24 @@ const SECTIONS = [
   },
 ]
 
-const UCI = `uci
-id name Argus
-id author Aitaneuh
-uciok
+const TOC = [...SECTIONS.map(({ id, title }) => ({ id, title })), { id: 'uci', title: 'Talking UCI' }, { id: 'testing', title: 'Testing' }]
 
-isready
-readyok
-
-position startpos moves e2e4 e7e5
-go movetime 1000
-info depth 1 score cp 63 nodes 32 nps 0 time 0 pv g1f3
-...
-info depth 13 score cp 25 nodes 6900000 nps 7500000 time 920 pv g1f3 b8c6 ...
-bestmove g1f3`
+// A real session with Argus v6 on the Italian Game position from the home page
+const info = (line: (typeof SEARCH_LINES)[number]) =>
+  `info depth ${line.depth} score cp ${line.cp} nodes ${line.nodes} nps ${line.nps} time ${line.time} pv ${line.pv.join(' ')}`
+const UCI = [
+  'uci',
+  'id name Argus',
+  'id author Aitaneuh',
+  '...',
+  'uciok',
+  'position fen r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R b KQkq - 0 5',
+  'go movetime 1000',
+  info(SEARCH_LINES[0]!),
+  '...',
+  ...SEARCH_LINES.slice(-2).map(info),
+  'bestmove c5b6',
+].join('\n')
 
 const PERFT = [
   [1, '20'],
@@ -80,93 +86,96 @@ const PERFT = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-    <div class="grid gap-12 lg:grid-cols-[14rem_1fr]">
-      <!-- On this page -->
+  <PageHeader eyebrow="How it works" title="Inside Argus">
+    A classical engine: a search that looks ahead, and a hand-written evaluation that scores what it
+    finds. No neural network. Legal moves come from Disservin's chess-library; everything else is in
+    the <a :href="REPO_URL" target="_blank" rel="noopener noreferrer" class="link">source code</a>.
+  </PageHeader>
+
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <nav class="hidden lg:block" aria-label="On this page">
         <div class="sticky top-24">
-          <p class="text-xs font-semibold uppercase tracking-wider text-muted">On this page</p>
-          <ul class="mt-4 space-y-2 text-sm">
-            <li v-for="section in SECTIONS" :key="section.id">
-              <a :href="`#${section.id}`" class="text-ink-soft hover:text-gold">{{ section.title }}</a>
+          <p class="font-mono text-xs tracking-wider text-muted uppercase">On this page</p>
+          <ul class="mt-4 space-y-1 border-l border-line">
+            <li v-for="item in TOC" :key="item.id">
+              <a
+                :href="`#${item.id}`"
+                class="-ml-px block border-l border-transparent py-1.5 pl-4 text-sm text-fg-soft transition-colors hover:border-accent hover:text-fg"
+                >{{ item.title }}</a
+              >
             </li>
-            <li><a href="#uci" class="text-ink-soft hover:text-gold">Talking UCI</a></li>
-            <li><a href="#testing" class="text-ink-soft hover:text-gold">Testing</a></li>
           </ul>
         </div>
       </nav>
 
-      <div class="min-w-0">
-        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">How Argus works</h1>
-        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-          Argus is a classical engine: a search that looks ahead, and a hand-written evaluation that
-          scores what it finds. No neural network. Legal moves come from Disservin's
-          chess-library; everything else is in the
-          <a :href="REPO_URL" target="_blank" rel="noopener noreferrer" class="font-medium text-gold hover:underline">source code</a>.
-        </p>
-
-        <section v-for="section in SECTIONS" :id="section.id" :key="section.id" class="mt-14 scroll-mt-24">
-          <h2 class="text-2xl font-bold tracking-tight">{{ section.title }}</h2>
-          <p class="mt-3 max-w-2xl leading-relaxed text-ink-soft">{{ section.intro }}</p>
-          <dl class="mt-6 grid gap-4 sm:grid-cols-2">
-            <div v-for="[name, text] in section.points" :key="name" class="rounded-xl border border-line bg-card p-5">
+      <div class="min-w-0 space-y-20">
+        <section v-for="(section, index) in SECTIONS" :id="section.id" :key="section.id" class="scroll-mt-24">
+          <p class="eyebrow">0{{ index + 1 }}</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{{ section.title }}</h2>
+          <p class="mt-3 max-w-2xl leading-relaxed text-fg-soft">{{ section.intro }}</p>
+          <dl class="mt-8 grid gap-4 md:grid-cols-2">
+            <div v-for="[name, text] in section.points" :key="name" class="card p-5">
               <dt class="font-semibold">{{ name }}</dt>
-              <dd class="mt-2 text-sm leading-relaxed text-ink-soft">{{ text }}</dd>
+              <dd class="mt-2 text-sm leading-relaxed text-fg-soft">{{ text }}</dd>
             </div>
           </dl>
         </section>
 
-        <section id="uci" class="mt-14 scroll-mt-24">
-          <h2 class="text-2xl font-bold tracking-tight">Talking UCI</h2>
+        <section id="uci" class="scroll-mt-24">
+          <p class="eyebrow">05</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Talking UCI</h2>
           <div class="prose-argus max-w-2xl">
             <p>
-              Argus communicates through the Universal Chess Interface, the text protocol every
-              chess GUI understands. You can also type to it directly in a terminal. Plain
+              Argus communicates through the Universal Chess Interface, the text protocol every chess
+              GUI understands, and you can type to it directly in a terminal. Plain
               <code>go</code> searches to depth 8, <code>go infinite</code> searches until
               <code>stop</code>, and with a clock (<code>wtime</code>, <code>btime</code>,
               <code>winc</code>, <code>binc</code>, <code>movestogo</code>) it manages its own time.
+              This is a real session with v6:
             </p>
           </div>
-          <div class="mt-6 max-w-2xl">
-            <CodeBlock :code="UCI" label="A session" />
+          <div class="mt-6">
+            <CodeBlock :code="UCI" label="argus_v6_x64.exe" />
           </div>
         </section>
 
-        <section id="testing" class="mt-14 scroll-mt-24">
-          <h2 class="text-2xl font-bold tracking-tight">Testing</h2>
-          <div class="mt-6 grid gap-8 lg:grid-cols-2">
-            <div>
+        <section id="testing" class="scroll-mt-24">
+          <p class="eyebrow">06</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Testing</h2>
+          <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <div class="card p-6">
               <h3 class="font-semibold">Move generation: perft</h3>
-              <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+              <p class="mt-2 text-sm leading-relaxed text-fg-soft">
                 Perft counts every position reachable to a given depth. The counts from the starting
                 position are known exactly, so any bug in move generation shows up as a wrong number.
               </p>
-              <table class="mt-4 w-full overflow-hidden rounded-xl border border-line bg-card text-sm">
+              <table class="mt-5 w-full font-mono text-sm">
                 <thead>
-                  <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
-                    <th class="px-4 py-2 font-medium">Depth</th>
-                    <th class="px-4 py-2 text-right font-medium">Positions</th>
+                  <tr class="border-b border-line text-left text-xs text-muted">
+                    <th class="py-2 font-normal">depth</th>
+                    <th class="py-2 text-right font-normal">positions</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="[depth, nodes] in PERFT" :key="depth" class="border-b border-line last:border-0">
-                    <td class="px-4 py-2 font-mono">{{ depth }}</td>
-                    <td class="px-4 py-2 text-right font-mono">{{ nodes }}</td>
+                    <td class="py-2 text-accent">{{ depth }}</td>
+                    <td class="py-2 text-right">{{ nodes }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div>
+            <div class="card p-6">
               <h3 class="font-semibold">Strength: the Strategic Test Suite</h3>
               <div class="prose-argus text-sm">
                 <p>
-                  STS is 1500 positions in 15 themes, each with a best move and partial credit for
-                  good alternatives. Argus gets 0.2 seconds per position, and its score becomes a
-                  rough rating with <code>Elo ≈ 44.523 × score% − 242.85</code>, about ±150.
+                  STS is 1500 positions in 15 themes, each with a best move and partial credit for good
+                  alternatives. Argus gets 0.2 seconds per position, and its score becomes a rough
+                  rating with <code>Elo ≈ 44.523 × score% − 242.85</code>, about ±150.
                 </p>
                 <p>
-                  Each new version is also run side by side with the previous one on the same
-                  machine, so a gain is a real gain and not a faster computer.
+                  Each new version is also run side by side with the previous one on the same machine,
+                  so a gain is a real gain and not a faster computer.
                 </p>
               </div>
             </div>

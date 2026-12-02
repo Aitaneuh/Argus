@@ -1,28 +1,170 @@
 @import 'tailwindcss';
 
+/*
+ * Argus: a dark, technical look. Near-black surfaces, cool steel text, one gold accent
+ * (the eye in the logo). Every size is in rem, so the whole site scales on large screens.
+ */
 @theme {
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-paper: #f7f6f2;
-  --color-card: #ffffff;
-  --color-ink: #0f172a;
-  --color-ink-soft: #334155;
-  --color-muted: #64748b;
-  --color-line: #e2e0d8;
-  --color-night: #0b1120;
-  --color-night-soft: #1e293b;
-  --color-gold: #a16207;
-  --color-gold-bright: #eab308;
-  --color-gold-soft: #fef3c7;
+  --color-bg: #06080c;
+  --color-surface: #0b0f16;
+  --color-surface-2: #111722;
+  --color-line: #1a2230;
+  --color-line-strong: #2a3446;
+  --color-fg: #e8ebf1;
+  --color-fg-soft: #aab3c2;
+  --color-muted: #7f899b;
+  --color-accent: #f2b53a;
+  --color-accent-strong: #ffc94d;
+  --color-accent-ink: #1a1203;
+  --color-accent-soft: rgb(242 181 58 / 0.1);
+  --color-board-light: #dfe4ec;
+  --color-board-dark: #8a97ab;
 }
 
 html {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+::selection {
+  background: rgb(242 181 58 / 0.3);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* A faint board grid, fading out from the top */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Soft gold light behind the hero */
+.glow {
+  background: radial-gradient(closest-side, rgb(242 181 58 / 0.16), transparent);
+  filter: blur(20px);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #ffd978 0%, #f2b53a 45%, #d48a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cards light up their border on hover when they are links */
+.card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 60%), var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+a.card:hover {
+  border-color: rgb(242 181 58 / 0.45);
+}
+
+/* Small mono label above headings */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  padding: 0.65rem 1.25rem;
+  font-weight: 600;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 0 0 1px rgb(255 201 77 / 0.4) inset, 0 8px 30px -10px rgb(242 181 58 / 0.6);
+}
+.btn-primary:hover {
+  background: var(--color-accent-strong);
+}
+.btn-ghost {
+  border: 1px solid var(--color-line-strong);
+  background: rgb(255 255 255 / 0.02);
+  color: var(--color-fg);
+}
+.btn-ghost:hover {
+  border-color: rgb(242 181 58 / 0.5);
+  background: rgb(255 255 255 / 0.04);
+}
+
+.link {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Long-form text */
+.prose-argus p {
+  margin-top: 1rem;
+  line-height: 1.75;
+  color: var(--color-fg-soft);
+}
+.prose-argus code,
+code.inline {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-fg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  padding: 0.1em 0.4em;
+  border-radius: 0.3rem;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cursor {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.rise {
+  animation: rise 250ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -34,31 +176,6 @@ html {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
-}
-
-/* Long-form text on the engine and about pages */
-.prose-argus p {
-  margin-top: 1rem;
-  line-height: 1.75;
-  color: var(--color-ink-soft);
-}
-.prose-argus code {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  background: var(--color-gold-soft);
-  padding: 0.1em 0.35em;
-  border-radius: 0.25rem;
-}
-
-/* Large screens (1440p and up): scale the whole site, every size is in rem */
-@media (min-width: 1920px) {
-  html {
-    font-size: 18px;
+    animation-iteration-count: 1 !important;
   }
 }
