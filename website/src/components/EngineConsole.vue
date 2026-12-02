@@ -34,74 +34,61 @@ const short = (n: number) =>
 </script>
 
 <template>
-  <div class="card overflow-hidden shadow-2xl shadow-black/60">
-    <!-- Window bar -->
-    <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-      <div class="flex items-center gap-1.5" aria-hidden="true">
-        <span class="h-2.5 w-2.5 rounded-full bg-line-strong" />
-        <span class="h-2.5 w-2.5 rounded-full bg-line-strong" />
-        <span class="h-2.5 w-2.5 rounded-full bg-line-strong" />
-      </div>
-      <p class="truncate font-mono text-xs text-muted">argus_v6 · go movetime 1000</p>
-      <span
-        class="flex shrink-0 items-center gap-1.5 font-mono text-xs"
-        :class="done ? 'text-accent' : 'text-muted'"
-      >
-        <span class="h-1.5 w-1.5 rounded-full" :class="done ? 'bg-accent' : 'cursor bg-muted'" />
-        {{ done ? 'done' : 'thinking' }}
+  <div class="card">
+    <!-- Command line -->
+    <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2 font-mono text-xs">
+      <p class="truncate text-muted">&gt; go movetime 1000</p>
+      <span class="shrink-0" :class="done ? 'text-fg' : 'text-muted'">
+        {{ done ? 'done' : 'searching' }}<span v-if="!done" class="cursor">_</span>
       </span>
     </div>
 
-    <div class="grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div class="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <!-- Board and evaluation bar -->
       <div class="flex gap-3 border-b border-line p-4 sm:border-r sm:border-b-0">
-        <div class="relative w-2 shrink-0 overflow-hidden rounded-full bg-[#202836]" aria-hidden="true">
+        <div class="relative w-1.5 shrink-0 overflow-hidden bg-[#1a1a1f] ring-1 ring-line" aria-hidden="true">
           <div
-            class="absolute inset-x-0 bottom-0 bg-fg transition-[height] duration-300"
+            class="absolute inset-x-0 bottom-0 bg-[#f2f0ea] transition-[height] duration-300"
             :style="{ height: `${whiteShare}%` }"
           />
         </div>
         <div class="min-w-0 flex-1">
-          <div class="overflow-hidden rounded-md">
-            <ChessBoard
-              :fen="SEARCH_FEN"
-              :arrow="done ? BEST_MOVE : current.pv[0]"
-              label="Italian Game, Black to move. Argus plays bishop to b6."
-            />
-          </div>
-          <div class="mt-3 flex items-baseline justify-between gap-2 font-mono text-xs">
-            <span class="truncate text-muted">Italian Game · Black to move</span>
-            <span class="font-semibold text-fg">{{ scoreLabel }}</span>
+          <ChessBoard
+            :fen="SEARCH_FEN"
+            :arrow="done ? BEST_MOVE : current.pv[0]"
+            label="Italian Game, Black to move. Argus plays bishop to b6."
+          />
+          <div class="mt-2 flex items-baseline justify-between gap-2 font-mono text-xs">
+            <span class="truncate text-muted">eval (White)</span>
+            <span class="text-fg">{{ scoreLabel }}</span>
           </div>
         </div>
       </div>
 
       <!-- Search output -->
       <div class="flex min-h-[17rem] flex-col p-4 font-mono text-[0.7rem] leading-relaxed sm:text-xs">
-        <div class="grid grid-cols-[2.4rem_3.2rem_3.4rem_minmax(0,1fr)] gap-x-2 border-b border-line pb-2 text-muted">
-          <span>depth</span><span>score</span><span>nodes</span><span>pv</span>
+        <div class="grid grid-cols-[2.4rem_3.2rem_3.4rem_minmax(0,1fr)] gap-x-2 border-b border-fg pb-1.5 text-fg">
+          <span>depth</span><span class="text-right">cp</span><span class="text-right">nodes</span><span>pv</span>
         </div>
-        <ol class="mt-2 flex-1 space-y-1">
+        <ol class="mt-1.5 flex-1 space-y-0.5">
           <li
             v-for="line in lines"
             :key="line.depth"
             class="rise grid grid-cols-[2.4rem_3.2rem_3.4rem_minmax(0,1fr)] gap-x-2"
           >
-            <span class="text-accent">{{ line.depth }}</span>
-            <span class="text-fg">{{ (line.cp / 100).toFixed(2) }}</span>
-            <span class="text-fg-soft">{{ short(line.nodes) }}</span>
+            <span class="text-fg">{{ line.depth }}</span>
+            <span class="text-right text-fg">{{ line.cp }}</span>
+            <span class="text-right text-fg-soft">{{ short(line.nodes) }}</span>
             <span class="truncate text-muted">{{ line.pv.join(' ') }}</span>
           </li>
         </ol>
-        <p class="mt-3 border-t border-line pt-3">
+        <p class="mt-3 border-t border-line pt-2">
           <template v-if="done">
-            <span class="text-muted">bestmove&nbsp;</span>
+            <span class="text-muted">bestmove </span>
             <span class="font-semibold text-accent">{{ BEST_MOVE }}</span>
-            <span class="text-muted"> · {{ short(current.nps) }} nodes/s</span>
+            <span class="text-muted"> · {{ short(current.nps) }} nps</span>
           </template>
-          <template v-else>
-            <span class="text-muted">searching</span><span class="cursor text-accent">_</span>
-          </template>
+          <template v-else>&nbsp;</template>
         </p>
       </div>
     </div>

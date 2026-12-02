@@ -3,9 +3,6 @@ import DeltaResults from '@/components/DeltaResults.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { DELTA_URL, playUrl } from '@/config'
 import { LATEST, VERSIONS } from '@/data/versions'
-
-// How strong each version is, as a share of the strongest, for the small bar on its card
-const strength = (elo: number | undefined) => (elo ? Math.max(8, (elo / 3000) * 100) : 4)
 </script>
 
 <template>
@@ -19,62 +16,66 @@ const strength = (elo: number | undefined) => (elo ? Math.max(8, (elo / 3000) * 
     </template>
   </PageHeader>
 
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-    <section>
-      <p class="eyebrow">Choose your opponent</p>
-      <h2 class="mt-3 text-2xl font-bold tracking-tight">From random moves to ~{{ LATEST.sts?.elo }}</h2>
-      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <li v-for="version in VERSIONS" :key="version.tag">
-          <a :href="playUrl(version.tag)" class="card group flex h-full flex-col p-5">
-            <span class="flex items-baseline justify-between gap-4">
-              <span class="font-mono text-xl font-bold">{{ version.tag }}</span>
-              <span class="font-mono text-sm" :class="version.sts ? 'font-semibold text-fg' : 'text-muted'">
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <section aria-labelledby="opponents">
+      <h2 id="opponents" class="text-2xl sm:text-3xl">
+        <span class="secnum">1</span>Choose an opponent
+      </h2>
+      <p class="mt-2 max-w-prose leading-relaxed text-fg-soft">
+        From random moves to ~{{ LATEST.sts?.elo }} Elo. Each row opens that version on Delta.
+      </p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="table-paper min-w-[36rem]">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Strength</th>
+              <th>What it does</th>
+              <th><span class="sr-only">Play</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="version in VERSIONS" :key="version.tag">
+              <td class="font-mono">{{ version.tag }}</td>
+              <td class="font-mono whitespace-nowrap" :class="version.sts ? 'text-fg' : 'text-muted'">
                 {{ version.sts ? `~${version.sts.elo}` : version.strength }}
-              </span>
-            </span>
-            <span class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-              <span class="block h-full rounded-full bg-accent" :style="{ width: `${strength(version.sts?.elo)}%` }" />
-            </span>
-            <span class="mt-4 text-sm font-semibold">{{ version.title }}</span>
-            <span class="mt-1.5 flex-1 text-sm leading-relaxed text-fg-soft">{{ version.summary }}</span>
-            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
-              Play {{ version.tag }}
-              <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
-            </span>
-          </a>
-        </li>
-      </ul>
+              </td>
+              <td class="text-fg-soft">
+                <span class="font-medium text-fg">{{ version.title }}.</span> {{ version.summary }}
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <a :href="playUrl(version.tag)" class="link">play {{ version.tag }}</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <section class="mt-20">
-      <p class="eyebrow">Live from Delta</p>
-      <h2 class="mt-3 text-2xl font-bold tracking-tight">Results against real people</h2>
-      <p class="mt-3 max-w-2xl leading-relaxed text-fg-soft">
+    <section class="mt-16" aria-labelledby="people">
+      <h2 id="people" class="text-2xl sm:text-3xl"><span class="secnum">2</span>Results against people</h2>
+      <p class="mt-2 max-w-prose leading-relaxed text-fg-soft">
         Delta counts the result of every finished game against Argus, without anything that
         identifies the player: the version, who won and how, and the length of the game.
       </p>
-      <div class="mt-8">
+      <div class="mt-6">
         <DeltaResults />
       </div>
     </section>
 
-    <section class="mt-20 grid gap-4 md:grid-cols-2">
-      <a :href="DELTA_URL" class="card group p-6">
-        <h2 class="text-lg font-semibold">Analyze your own games</h2>
-        <p class="mt-2 text-sm leading-relaxed text-fg-soft">
+    <section class="mt-16" aria-labelledby="more">
+      <h2 id="more" class="text-2xl sm:text-3xl"><span class="secnum">3</span>Elsewhere</h2>
+      <div class="prose-argus max-w-prose">
+        <p>
           Delta also has an analysis board with Stockfish and an opening explorer, and imports your
-          games from Lichess and Chess.com.
+          games from Lichess and Chess.com: <a :href="DELTA_URL" class="link">open Delta</a>.
         </p>
-        <span class="mt-4 inline-block text-sm font-semibold text-accent">Open Delta →</span>
-      </a>
-      <RouterLink to="/download" class="card group p-6">
-        <h2 class="text-lg font-semibold">Prefer your own GUI?</h2>
-        <p class="mt-2 text-sm leading-relaxed text-fg-soft">
+        <p>
           The native engine is a few times faster than the browser build, so it plays a little
-          stronger. Add it to any UCI chess interface.
+          stronger. To use it in your own chess GUI,
+          <RouterLink to="/download" class="link">download Argus</RouterLink>.
         </p>
-        <span class="mt-4 inline-block text-sm font-semibold text-accent">Download Argus →</span>
-      </RouterLink>
+      </div>
     </section>
   </div>
 </template>

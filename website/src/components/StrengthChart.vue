@@ -32,11 +32,6 @@ const points = computed(() => {
 
 const rated = computed(() => points.value.filter((point) => point.elo !== null))
 const line = computed(() => rated.value.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '))
-const area = computed(() => {
-  const first = rated.value[0]!
-  const last = rated.value[rated.value.length - 1]!
-  return `${line.value} L${last.x} ${y(0)} L${first.x} ${y(0)} Z`
-})
 
 const summary = VERSIONS.filter((version) => version.sts)
   .map((version) => `${version.tag} about ${version.sts!.elo}`)
@@ -50,27 +45,20 @@ const summary = VERSIONS.filter((version) => version.sts)
     role="img"
     :aria-label="`Estimated rating by version: ${summary}. Earlier versions have no estimate.`"
   >
-    <defs>
-      <linearGradient id="strength-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f2b53a" stop-opacity="0.28" />
-        <stop offset="100%" stop-color="#f2b53a" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <g font-family="JetBrains Mono, monospace" font-size="13">
+    <g font-family="JetBrains Mono, monospace" font-size="12">
       <g v-for="elo in GRID" :key="elo">
-        <line :x1="LEFT" :x2="WIDTH - RIGHT" :y1="y(elo)" :y2="y(elo)" stroke="#1a2230" />
-        <text v-if="elo" :x="LEFT - 10" :y="y(elo) + 4" text-anchor="end" fill="#7f899b">{{ elo }}</text>
+        <line :x1="LEFT" :x2="WIDTH - RIGHT" :y1="y(elo)" :y2="y(elo)" stroke="var(--color-line)" />
+        <text v-if="elo" :x="LEFT - 10" :y="y(elo) + 4" text-anchor="end" fill="var(--color-muted)">{{ elo }}</text>
       </g>
-      <path :d="area" fill="url(#strength-fill)" />
-      <path :d="line" fill="none" stroke="#f2b53a" stroke-width="2.5" stroke-linejoin="round" />
+      <path :d="line" fill="none" stroke="var(--color-accent)" stroke-width="1.75" stroke-linejoin="round" />
       <g v-for="point in points" :key="point.tag">
         <circle
           :cx="point.x"
           :cy="point.y"
-          :r="point.elo ? 5 : 3.5"
-          :fill="point.elo ? '#06080c' : '#2a3446'"
-          :stroke="point.elo ? '#f2b53a' : 'none'"
-          stroke-width="2.5"
+          :r="point.elo ? 4 : 3.5"
+          :fill="point.elo ? 'var(--color-accent)' : 'var(--color-bg)'"
+          :stroke="point.elo ? 'var(--color-accent)' : 'var(--color-muted)'"
+          stroke-width="1.5"
         />
         <text
           v-if="point.elo"
@@ -78,7 +66,7 @@ const summary = VERSIONS.filter((version) => version.sts)
           :y="point.y - 14"
           text-anchor="middle"
           font-weight="600"
-          fill="#e8ebf1"
+          fill="var(--color-fg)"
         >
           {{ point.label }}
         </text>
@@ -88,11 +76,11 @@ const summary = VERSIONS.filter((version) => version.sts)
           :y="point.y - 12"
           text-anchor="middle"
           font-size="11"
-          fill="#7f899b"
+          fill="var(--color-muted)"
         >
           {{ point.label }}
         </text>
-        <text :x="point.x" :y="HEIGHT - 10" text-anchor="middle" fill="#aab3c2">{{ point.tag }}</text>
+        <text :x="point.x" :y="HEIGHT - 10" text-anchor="middle" fill="var(--color-fg-soft)">{{ point.tag }}</text>
       </g>
     </g>
   </svg>

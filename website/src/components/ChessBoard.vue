@@ -48,7 +48,7 @@ const move = computed(() => {
   <svg viewBox="0 0 8 8" class="block h-auto w-full" role="img" :aria-label="label">
     <defs>
       <marker id="arrow-head" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
-        <path d="M0 0 10 5 0 10z" fill="#f2b53a" />
+        <path d="M0 0 10 5 0 10z" fill="var(--color-accent)" />
       </marker>
     </defs>
     <g v-for="rank in 8" :key="rank">
@@ -70,8 +70,8 @@ const move = computed(() => {
         :y="square.y - 0.5"
         width="1"
         height="1"
-        fill="#f2b53a"
-        opacity="0.35"
+        fill="var(--color-accent)"
+        opacity="0.22"
       />
     </template>
     <text
@@ -104,7 +104,7 @@ const move = computed(() => {
       :y1="move.from.y"
       :x2="move.end.x"
       :y2="move.end.y"
-      stroke="#f2b53a"
+      stroke="var(--color-accent)"
       stroke-width="0.16"
       stroke-linecap="round"
       opacity="0.9"

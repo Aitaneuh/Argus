@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import CodeBlock from '@/components/CodeBlock.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { DELTA_URL, REPO_URL } from '@/config'
+import { LATEST } from '@/data/versions'
 
 const CREDITS = [
   { name: 'chess-library', by: 'Disservin', what: 'legal move generation', url: 'https://github.com/Disservin/chess-library' },
@@ -10,6 +12,16 @@ const CREDITS = [
   { name: 'GM 2001', by: '', what: 'the Polyglot opening book', url: '' },
   { name: 'cburnett pieces', by: 'Colin M. L. Burnett', what: 'the pieces on this site (CC BY-SA 3.0)', url: 'https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces' },
 ]
+
+const year = LATEST.release ? new Date(LATEST.release.publishedAt).getUTCFullYear() : new Date().getUTCFullYear()
+const BIBTEX = `@software{argus,
+  author  = {Aitaneuh},
+  title   = {Argus: an open source UCI chess engine},
+  version = {${LATEST.tag}},
+  year    = {${year}},
+  url     = {${REPO_URL}},
+  license = {MIT}
+}`
 </script>
 
 <template>
@@ -19,12 +31,11 @@ const CREDITS = [
     deeper, until it has to answer.
   </PageHeader>
 
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-    <div class="grid gap-6 lg:grid-cols-2">
-      <section class="card p-6 sm:p-8">
-        <p class="eyebrow">The project</p>
-        <h2 class="mt-3 text-2xl font-bold tracking-tight">Built to understand</h2>
-        <div class="prose-argus">
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <div class="grid gap-12 lg:grid-cols-2">
+      <section aria-labelledby="project">
+        <h2 id="project" class="text-2xl sm:text-3xl"><span class="secnum">1</span>The project</h2>
+        <div class="prose-argus max-w-prose">
           <p>
             Argus is written by Aitaneuh, from scratch, in C++17. The goal is to understand how a
             strong engine works by building one: start with an engine that plays random moves, add one
@@ -37,10 +48,9 @@ const CREDITS = [
           </p>
         </div>
       </section>
-      <section class="card p-6 sm:p-8">
-        <p class="eyebrow">Argus and Delta</p>
-        <h2 class="mt-3 text-2xl font-bold tracking-tight">Play it, then study it</h2>
-        <div class="prose-argus">
+      <section aria-labelledby="delta">
+        <h2 id="delta" class="text-2xl sm:text-3xl"><span class="secnum">2</span>Argus and Delta</h2>
+        <div class="prose-argus max-w-prose">
           <p>
             <a :href="DELTA_URL" class="link">Delta</a> is a free chess analysis site by the same
             author. It runs every version of Argus in the browser so anyone can play it, then analyzes
@@ -54,19 +64,39 @@ const CREDITS = [
       </section>
     </div>
 
-    <section class="mt-16">
-      <p class="eyebrow">Credits</p>
-      <h2 class="mt-3 text-2xl font-bold tracking-tight">Built with</h2>
-      <ul class="card mt-8 divide-y divide-line overflow-hidden">
-        <li v-for="credit in CREDITS" :key="credit.name" class="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
-          <span>
-            <a v-if="credit.url" :href="credit.url" target="_blank" rel="noopener noreferrer" class="font-semibold transition-colors hover:text-accent">{{ credit.name }}</a>
-            <span v-else class="font-semibold">{{ credit.name }}</span>
-            <span v-if="credit.by" class="text-muted"> by {{ credit.by }}</span>
-          </span>
-          <span class="text-sm text-fg-soft">{{ credit.what }}</span>
-        </li>
-      </ul>
+    <section class="mt-16" aria-labelledby="credits">
+      <h2 id="credits" class="text-2xl sm:text-3xl"><span class="secnum">3</span>Credits</h2>
+      <div class="mt-6 overflow-x-auto">
+        <table class="table-paper">
+          <thead>
+            <tr>
+              <th>Work</th>
+              <th>Author</th>
+              <th>Used for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="credit in CREDITS" :key="credit.name">
+              <td>
+                <a v-if="credit.url" :href="credit.url" target="_blank" rel="noopener noreferrer" class="link">{{ credit.name }}</a>
+                <span v-else>{{ credit.name }}</span>
+              </td>
+              <td class="text-fg-soft">{{ credit.by || '–' }}</td>
+              <td class="text-fg-soft">{{ credit.what }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cite" class="mt-16 scroll-mt-20" aria-labelledby="cite-title">
+      <h2 id="cite-title" class="text-2xl sm:text-3xl"><span class="secnum">4</span>Citing Argus</h2>
+      <p class="mt-3 max-w-prose leading-relaxed text-fg-soft">
+        If Argus is useful in your own work, you can cite it as software:
+      </p>
+      <div class="mt-6 max-w-2xl">
+        <CodeBlock :code="BIBTEX" label="BibTeX" />
+      </div>
     </section>
   </div>
 </template>

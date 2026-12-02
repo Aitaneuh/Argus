@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import DeltaResults from '@/components/DeltaResults.vue'
 import EngineConsole from '@/components/EngineConsole.vue'
 import StrengthChart from '@/components/StrengthChart.vue'
 import { useDeltaStats } from '@/composables/useDeltaStats'
-import { playUrl } from '@/config'
+import { RELEASES_URL, REPO_URL, playUrl } from '@/config'
 import { SEARCH_LINES } from '@/data/search'
 import { LATEST, VERSIONS, engineAsset, formatDate, formatSize } from '@/data/versions'
 
@@ -12,233 +11,235 @@ const latestFile = engineAsset(LATEST)
 const deepest = SEARCH_LINES[SEARCH_LINES.length - 1]!
 const { totalGames, loaded, failed } = useDeltaStats()
 
-const METRICS = computed(() => [
-  { value: `~${LATEST.sts!.elo}`, label: 'Elo estimate on the Strategic Test Suite' },
-  { value: String(deepest.depth), label: 'plies deep in under a second' },
-  { value: `${(deepest.nps / 1e6).toFixed(1)}M`, label: 'positions searched per second' },
-  {
-    value: loaded.value && !failed.value ? totalGames.value.toLocaleString('en-US') : String(VERSIONS.length),
-    label: loaded.value && !failed.value ? 'games played against it on Delta' : 'versions, each one playable',
-  },
-])
+// Table 1: the latest version in numbers
+const SUMMARY = [
+  ['Language', 'C++17'],
+  ['Protocol', 'UCI'],
+  ['Search', 'Alpha-beta (PVS), iterative deepening'],
+  ['Evaluation', 'Hand-written, tapered; no neural network'],
+  ['STS score', `${LATEST.sts!.score}% (1500 positions, 0.2 s each)`],
+  ['Estimated Elo', `~${LATEST.sts!.elo} ± 150`],
+  ['Depth in 1 s', `${deepest.depth} plies (position of Figure 1)`],
+  ['Speed', `${(deepest.nps / 1e6).toFixed(2)} M nodes/s`],
+]
 
-const FEATURES = [
+const COMPONENTS = [
   {
     id: 'search',
-    title: 'Deep, selective search',
-    text: 'Alpha-beta with iterative deepening, principal variation search, null move pruning, late move reductions and aspiration windows.',
-    icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35',
+    title: 'Search',
+    text: 'Negamax alpha-beta with iterative deepening, principal variation search, aspiration windows, null move pruning, late move reductions, futility pruning and a quiescence search ordered by static exchange evaluation.',
+  },
+  {
+    id: 'ordering',
+    title: 'Move ordering and memory',
+    text: 'A transposition table, MVV-LVA for captures, killer moves and a history heuristic for quiet moves, so the best move is usually searched first.',
   },
   {
     id: 'evaluation',
-    title: 'Hand-written evaluation',
-    text: 'Tapered piece-square tables, pawn structure, mobility and king safety. No neural network: every term is readable.',
-    icon: 'M3 20h18M6 16V9m6 7V4m6 12v-5',
+    title: 'Evaluation',
+    text: 'Tapered piece-square tables (PeSTO values), pawn structure, mobility and king safety, in centipawns from the side to move. Every term is readable.',
   },
   {
     id: 'knowledge',
-    title: 'Opening book and tablebases',
-    text: 'The first moves come from a grandmaster book, the last ones from Syzygy tablebases for perfect endgames.',
-    icon: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5Zm0 14a2 2 0 0 1 2-2h12',
-  },
-  {
-    id: 'uci',
-    title: 'Speaks UCI',
-    text: 'Plugs into CuteChess, Arena or any chess GUI, manages its own clock, and runs in the browser through WebAssembly.',
-    icon: 'm8 9-4 3 4 3m8-6 4 3-4 3M14 5l-4 14',
+    title: 'Knowledge',
+    text: 'A Polyglot opening book built from grandmaster games for the first moves, and Syzygy tablebases for exact endgames.',
   },
 ]
 
-// The biggest jumps between rated versions
-const RATED = VERSIONS.filter((version) => version.sts)
-const JUMPS = RATED.slice(0, -1).map((version, index) => ({
-  tag: version.tag,
-  title: version.title,
-  gain: version.sts!.elo - RATED[index + 1]!.sts!.elo,
-}))
+// Table 2: each version's change and what it measured, oldest first
+const ABLATION = [...VERSIONS].reverse().map((version, index, list) => {
+  const previous = list[index - 1]?.sts
+  return {
+    tag: version.tag,
+    change: version.title,
+    score: version.sts?.score,
+    elo: version.sts?.elo,
+    delta: version.sts && previous ? version.sts.elo - previous.elo : null,
+    note: version.sts ? '' : version.strength.toLowerCase(),
+  }
+})
 </script>
 
 <template>
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-line">
-    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-    <div class="glow pointer-events-none absolute -top-32 left-1/4 h-[28rem] w-[44rem]" aria-hidden="true" />
-    <div
-      class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14 lg:pt-20 lg:pb-24"
-    >
+  <article class="mx-auto max-w-6xl px-4 sm:px-6">
+    <!-- Title block -->
+    <header class="grid gap-12 pt-14 pb-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)] lg:gap-14 lg:pt-20">
       <div>
-        <RouterLink
-          to="/versions"
-          class="group inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/80 py-1 pr-3 pl-1 text-sm transition-colors hover:border-accent/50"
-        >
-          <span class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">
-            {{ LATEST.tag }}
-          </span>
-          <span class="text-fg-soft">{{ LATEST.title }}</span>
-          <span class="text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
-        </RouterLink>
-
-        <h1 class="mt-6 text-5xl leading-[1.02] font-bold tracking-tight text-balance sm:text-6xl">
-          The chess engine that <span class="text-gradient">never stops looking.</span>
-        </h1>
-        <p class="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-fg-soft">
-          Argus is an open source UCI engine written from scratch in C++17. Download it for your
-          chess GUI, read how every part works, or play each version right in your browser.
-        </p>
-
-        <div class="mt-9 flex flex-wrap gap-3">
-          <RouterLink to="/download" class="btn btn-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            Download {{ LATEST.tag }}
-          </RouterLink>
-          <a :href="playUrl()" class="btn btn-ghost">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
-            </svg>
-            Play in your browser
-          </a>
-        </div>
-
-        <dl
-          v-if="latestFile && LATEST.release"
-          class="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted"
-        >
-          <div class="flex gap-1.5"><dt class="sr-only">Language</dt><dd>C++17</dd></div>
-          <div class="flex gap-1.5"><dt class="sr-only">Protocol</dt><dd>UCI</dd></div>
-          <div class="flex gap-1.5"><dt class="sr-only">License</dt><dd>MIT</dd></div>
-          <div class="flex gap-1.5"><dt class="sr-only">Download</dt><dd>Windows x64 · {{ formatSize(latestFile.size) }}</dd></div>
-          <div class="flex gap-1.5"><dt class="sr-only">Released</dt><dd>{{ formatDate(LATEST.release.publishedAt) }}</dd></div>
-        </dl>
-      </div>
-
-      <div class="relative">
-        <EngineConsole />
-        <p class="mt-3 text-center font-mono text-xs text-muted">
-          A real one-second search by Argus {{ LATEST.tag }}, replayed.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Numbers -->
-  <section class="border-b border-line" aria-label="Argus in numbers">
-    <dl class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-line lg:grid-cols-4">
-      <div
-        v-for="metric in METRICS"
-        :key="metric.label"
-        class="flex flex-col gap-1 bg-bg px-4 py-8 sm:px-6 lg:py-10"
-      >
-        <dt class="text-sm leading-snug text-muted">{{ metric.label }}</dt>
-        <dd class="order-first font-mono text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-          {{ metric.value }}
-        </dd>
-      </div>
-    </dl>
-  </section>
-
-  <!-- Inside the engine -->
-  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <p class="eyebrow">Inside the engine</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          A classical engine, built one idea at a time
-        </h2>
-      </div>
-      <RouterLink to="/engine" class="link">How it works →</RouterLink>
-    </div>
-    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <li v-for="feature in FEATURES" :key="feature.id">
-        <RouterLink :to="`/engine#${feature.id}`" class="card group flex h-full flex-col p-6">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl border border-line-strong bg-surface-2 text-accent">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path :d="feature.icon" />
-            </svg>
-          </span>
-          <h3 class="mt-5 text-lg font-semibold">{{ feature.title }}</h3>
-          <p class="mt-2 flex-1 text-sm leading-relaxed text-fg-soft">{{ feature.text }}</p>
-          <span class="mt-5 font-mono text-xs text-muted transition-colors group-hover:text-accent">
-            Read more →
-          </span>
-        </RouterLink>
-      </li>
-    </ul>
-  </section>
-
-  <!-- Strength over time -->
-  <section class="border-y border-line bg-surface/40">
-    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-28">
-      <div>
-        <p class="eyebrow">Progress</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Every version measured
-        </h2>
-        <p class="mt-4 leading-relaxed text-fg-soft">
-          Each release is rated on the Strategic Test Suite and run side by side with the one
-          before, so every gain is a real one.
-        </p>
-        <ul class="mt-8 space-y-3">
-          <li
-            v-for="jump in JUMPS"
-            :key="jump.tag"
-            class="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface px-4 py-3"
+        <p class="eyebrow">
+          Technical report · Argus {{ LATEST.tag }}<template v-if="LATEST.release">
+            · {{ formatDate(LATEST.release.publishedAt) }}</template
           >
-            <span>
-              <span class="font-mono font-semibold">{{ jump.tag }}</span>
-              <span class="ml-2 text-sm text-fg-soft">{{ jump.title }}</span>
-            </span>
-            <span class="font-mono text-sm font-semibold text-accent">+{{ jump.gain }}</span>
-          </li>
-        </ul>
-        <RouterLink to="/versions" class="link mt-6 inline-block">All versions →</RouterLink>
-      </div>
-      <figure class="card p-5 sm:p-8">
-        <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="font-semibold">Estimated Elo by version</span>
-          <span class="font-mono text-xs text-muted">STS · native engine · ±150</span>
-        </figcaption>
-        <div class="mt-6">
-          <StrengthChart />
-        </div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- Against people -->
-  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <p class="eyebrow">Live from Delta</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">Against real people</h2>
-        <p class="mt-4 leading-relaxed text-fg-soft">
-          Every game finished against Argus on Delta is counted, anonymously. This is how the latest
-          versions are doing.
         </p>
-      </div>
-      <RouterLink to="/play" class="link">All results →</RouterLink>
-    </div>
-    <div class="mt-10">
-      <DeltaResults :limit="4" />
-    </div>
-  </section>
+        <h1 class="mt-4 text-4xl leading-[1.12] text-balance sm:text-5xl">
+          Argus: a classical chess engine, built one technique at a time
+        </h1>
+        <p class="mt-4 text-fg-soft">
+          Aitaneuh ·
+          <a :href="REPO_URL" target="_blank" rel="noopener noreferrer" class="link">code</a> ·
+          <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer" class="link">releases</a> ·
+          <RouterLink to="/about#cite" class="link">cite</RouterLink>
+        </p>
 
-  <!-- Last call -->
-  <section class="px-4 pb-20 sm:px-6 lg:pb-28">
-    <div class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-line bg-surface">
-      <div class="bg-grid pointer-events-none absolute inset-0 [mask-image:none] opacity-60" aria-hidden="true" />
-      <div class="glow pointer-events-none absolute -right-20 -bottom-40 h-96 w-[36rem]" aria-hidden="true" />
-      <div class="relative flex flex-col items-start justify-between gap-8 p-8 sm:p-12 md:flex-row md:items-center">
-        <div>
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Think you can beat it?</h2>
-          <p class="mt-3 max-w-xl text-lg text-fg-soft">
-            Start against the version that plays random moves and work your way up to
-            {{ LATEST.tag }}. No account, nothing to install.
+        <section class="mt-8 border-l-2 border-fg pl-5" aria-labelledby="abstract">
+          <h2 id="abstract" class="font-sans text-sm font-semibold tracking-wide uppercase">Abstract</h2>
+          <p class="mt-2 leading-relaxed text-pretty text-fg-soft">
+            Argus is an open source UCI chess engine written from scratch in C++17. It started as a
+            program that plays random legal moves; each release since has added one technique and
+            been measured on the Strategic Test Suite (STS). The current version,
+            {{ LATEST.tag }}, combines an alpha-beta search with a hand-written evaluation and
+            reaches an estimated {{ LATEST.sts!.elo }} Elo. Every version is kept: it can be
+            downloaded, read, or played in the browser.
+          </p>
+        </section>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <RouterLink to="/download" class="btn btn-primary">
+            Download {{ LATEST.tag }}
+            <span v-if="latestFile" class="font-mono text-xs opacity-70">.exe · {{ formatSize(latestFile.size) }}</span>
+          </RouterLink>
+          <a :href="playUrl()" class="btn btn-ghost">Play in the browser</a>
+        </div>
+      </div>
+
+      <figure>
+        <EngineConsole />
+        <figcaption class="caption mt-3">
+          <b>Figure 1.</b> A one-second search by Argus {{ LATEST.tag }} from the Giuoco Pianissimo,
+          Black to move, replayed from its UCI output. Scores are in centipawns from Black's side;
+          the search reaches depth {{ deepest.depth }} and settles on Bb6.
+        </figcaption>
+      </figure>
+    </header>
+
+    <!-- 1 Overview -->
+    <section class="grid gap-10 border-t border-line py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14" aria-labelledby="overview">
+      <div>
+        <h2 id="overview" class="text-2xl sm:text-3xl"><span class="secnum">1</span>Overview</h2>
+        <div class="prose-argus max-w-prose">
+          <p>
+            Argus is a classical engine: a search that looks ahead through moves and replies, and an
+            evaluation that scores the positions it reaches. There is no neural network, so every
+            decision it makes can be traced back to code you can read.
+          </p>
+          <p>
+            The project is built incrementally. Seven versions so far, from
+            <span class="font-mono text-fg">v0</span> (random moves) to
+            <span class="font-mono text-fg">{{ LATEST.tag }}</span>, each one a tagged release with
+            its own binary and measurement, so the history of the engine doubles as a walk through
+            chess programming.
           </p>
         </div>
-        <a :href="playUrl()" class="btn btn-primary shrink-0">Play Argus</a>
       </div>
-    </div>
-  </section>
+      <div>
+        <table class="table-paper">
+          <caption class="caption mb-3 text-left"><b>Table 1.</b> Argus {{ LATEST.tag }} at a glance.</caption>
+          <tbody>
+            <tr v-for="[name, value] in SUMMARY" :key="name">
+              <td class="w-40 text-muted">{{ name }}</td>
+              <td>{{ value }}</td>
+            </tr>
+            <tr v-if="loaded && !failed">
+              <td class="w-40 text-muted">Games on Delta</td>
+              <td>{{ totalGames.toLocaleString('en-US') }} against people, all versions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 Method -->
+    <section class="border-t border-line py-14" aria-labelledby="method">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="method" class="text-2xl sm:text-3xl"><span class="secnum">2</span>Method</h2>
+        <RouterLink to="/engine" class="link text-sm">Full description →</RouterLink>
+      </div>
+      <div class="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        <section v-for="(part, index) in COMPONENTS" :key="part.id">
+          <h3 class="text-lg">
+            <span class="secnum">2.{{ index + 1 }}</span>
+            <RouterLink :to="`/engine#${part.id}`" class="hover:text-accent">{{ part.title }}</RouterLink>
+          </h3>
+          <p class="mt-2 max-w-prose leading-relaxed text-fg-soft">{{ part.text }}</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- 3 Results -->
+    <section class="border-t border-line py-14" aria-labelledby="results">
+      <h2 id="results" class="text-2xl sm:text-3xl"><span class="secnum">3</span>Results</h2>
+
+      <h3 class="mt-8 text-lg"><span class="secnum">3.1</span>Strength by version</h3>
+      <p class="mt-2 max-w-prose leading-relaxed text-fg-soft">
+        Each release is rated on STS with the native build and run side by side with the version
+        before it on the same machine, so a gain reflects the engine, not the hardware.
+      </p>
+      <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
+        <figure>
+          <div class="card p-4 sm:p-6">
+            <StrengthChart />
+          </div>
+          <figcaption class="caption mt-3">
+            <b>Figure 2.</b> Estimated Elo by version, from the STS score (±150). v0–v2 score too
+            low for the estimate to mean anything and are shown on the axis.
+          </figcaption>
+        </figure>
+        <div class="overflow-x-auto">
+          <table class="table-paper">
+            <caption class="caption mb-3 text-left">
+              <b>Table 2.</b> What each version added and what it measured. Δ is against the previous
+              rated version.
+            </caption>
+            <thead>
+              <tr>
+                <th>Ver.</th>
+                <th>Change</th>
+                <th class="num">STS %</th>
+                <th class="num">Elo</th>
+                <th class="num">Δ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in ABLATION" :key="row.tag">
+                <td class="font-mono">
+                  <RouterLink :to="`/versions#${row.tag}`" class="link">{{ row.tag }}</RouterLink>
+                </td>
+                <td class="text-fg-soft">{{ row.change }}</td>
+                <td class="num">{{ row.score ?? '–' }}</td>
+                <td class="num">{{ row.elo ?? row.note }}</td>
+                <td class="num" :class="row.delta ? 'font-semibold' : 'text-muted'">
+                  {{ row.delta ? `+${row.delta}` : '' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="mt-14 text-lg"><span class="secnum">3.2</span>Against human players</h3>
+      <p class="mt-2 max-w-prose leading-relaxed text-fg-soft">
+        Every game finished against Argus on Delta, where each version runs in the browser, is
+        counted anonymously. The latest versions:
+      </p>
+      <div class="mt-6">
+        <p class="caption mb-3"><b>Table 3.</b> Results of games against people, live from Delta.</p>
+        <DeltaResults :limit="4" />
+      </div>
+      <RouterLink to="/play" class="link mt-4 inline-block text-sm">All versions →</RouterLink>
+    </section>
+
+    <!-- 4 Availability -->
+    <section class="border-t border-line py-14" aria-labelledby="availability">
+      <h2 id="availability" class="text-2xl sm:text-3xl"><span class="secnum">4</span>Availability</h2>
+      <div class="prose-argus max-w-prose">
+        <p>
+          Argus is free software under the MIT license. Windows binaries of every version are on the
+          <RouterLink to="/download" class="link">download page</RouterLink>; on Linux and macOS it
+          <RouterLink to="/download#source" class="link">builds from source</RouterLink> with CMake.
+          It plugs into any UCI chess GUI. Every version can also be
+          <a :href="playUrl('v0')" class="link">played in the browser</a>, starting from
+          <span class="font-mono text-fg">v0</span>, with no account and nothing to install.
+        </p>
+      </div>
+    </section>
+  </article>
 </template>

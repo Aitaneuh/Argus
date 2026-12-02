@@ -11,7 +11,7 @@ defineProps<{ size?: number }>()
       stroke-width="4"
       stroke-linejoin="round"
     />
-    <circle cx="32" cy="32" r="12" fill="#f2b53a" />
-    <path d="M24 24h8v8h-8zM32 32h8v8h-8z" fill="#1a1203" opacity="0.85" />
+    <circle cx="32" cy="32" r="12" fill="var(--color-accent)" />
+    <path d="M24 24h8v8h-8zM32 32h8v8h-8z" fill="var(--color-bg)" opacity="0.9" />
   </svg>
 </template>

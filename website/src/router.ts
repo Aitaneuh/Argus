@@ -19,7 +19,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/engine',
     name: 'engine',
     component: () => import('./pages/EnginePage.vue'),
-    meta: { title: 'How it works' },
+    meta: { title: 'Method' },
   },
   {
     path: '/play',

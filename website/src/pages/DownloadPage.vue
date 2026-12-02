@@ -34,114 +34,90 @@ cmake --build build`
     <a :href="playUrl()" class="link">play it in your browser</a> without installing anything.
   </PageHeader>
 
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
     <!-- The latest version -->
-    <section class="card relative overflow-hidden p-6 sm:p-8" aria-labelledby="latest">
-      <div class="glow pointer-events-none absolute -top-32 -right-24 h-72 w-[30rem]" aria-hidden="true" />
-      <div class="relative flex flex-wrap items-start justify-between gap-6">
-        <div>
-          <p class="eyebrow">Latest release</p>
-          <h2 id="latest" class="mt-2 text-3xl font-bold tracking-tight">
-            Argus {{ LATEST.tag }} <span class="text-fg-soft">· {{ LATEST.title }}</span>
-          </h2>
-          <p v-if="LATEST.release" class="mt-2 font-mono text-sm text-muted">
-            {{ formatDate(LATEST.release.publishedAt) }} · ~{{ LATEST.sts?.elo }} Elo (STS)
-          </p>
-        </div>
-        <a v-if="LATEST.release" :href="LATEST.release.url" target="_blank" rel="noopener noreferrer" class="link">
-          Release notes →
+    <section aria-labelledby="latest">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="latest" class="text-2xl sm:text-3xl">
+          <span class="secnum">1</span>Latest release: {{ LATEST.tag }}
+          <span class="font-normal text-fg-soft">· {{ LATEST.title }}</span>
+        </h2>
+        <a v-if="LATEST.release" :href="LATEST.release.url" target="_blank" rel="noopener noreferrer" class="link text-sm">
+          Release notes ↗
         </a>
       </div>
+      <p v-if="LATEST.release" class="mt-2 font-mono text-sm text-muted">
+        {{ formatDate(LATEST.release.publishedAt) }} · ~{{ LATEST.sts?.elo }} Elo (STS)
+      </p>
 
-      <div class="relative mt-8 grid gap-4 md:grid-cols-2">
-        <a
-          v-if="engine"
-          :href="engine.url"
-          class="group flex items-center justify-between gap-4 rounded-xl border border-accent/40 bg-accent-soft p-5 transition-colors hover:border-accent"
-        >
-          <span class="flex items-center gap-4">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-ink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3 5.5 10 4.5v7H3v-6Zm8-1.1L21 3v8.5H11V4.4ZM3 12.5h7v7l-7-1v-6Zm8 0h10V21l-10-1.4v-7.1Z" />
-              </svg>
-            </span>
-            <span>
-              <span class="block font-semibold">Windows x64</span>
-              <span class="mt-0.5 block font-mono text-xs text-fg-soft">{{ engine.name }} · {{ formatSize(engine.size) }}</span>
-            </span>
-          </span>
-          <svg class="shrink-0 text-accent" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
-        <a
-          v-if="book"
-          :href="book.url"
-          class="flex items-center justify-between gap-4 rounded-xl border border-line-strong bg-surface-2/60 p-5 transition-colors hover:border-accent/50"
-        >
-          <span class="flex items-center gap-4">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line-strong text-fg-soft">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5Zm0 14a2 2 0 0 1 2-2h12" stroke-linejoin="round" />
-              </svg>
-            </span>
-            <span>
-              <span class="block font-semibold">Opening book <span class="font-normal text-muted">(optional)</span></span>
-              <span class="mt-0.5 block font-mono text-xs text-fg-soft">{{ book.name }} · {{ formatSize(book.size) }}</span>
-            </span>
-          </span>
-          <svg class="shrink-0 text-fg-soft" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
+      <div class="mt-6 overflow-x-auto">
+        <table class="table-paper min-w-[32rem]">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Platform</th>
+              <th class="num">Size</th>
+              <th><span class="sr-only">Download</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="engine">
+              <td class="font-mono">{{ engine.name }}</td>
+              <td>Windows x64</td>
+              <td class="num">{{ formatSize(engine.size) }}</td>
+              <td class="text-right"><a :href="engine.url" class="btn btn-primary !min-h-9 !py-1 text-sm">Download</a></td>
+            </tr>
+            <tr v-if="book">
+              <td class="font-mono">{{ book.name }}</td>
+              <td>Opening book <span class="text-muted">(optional)</span></td>
+              <td class="num">{{ formatSize(book.size) }}</td>
+              <td class="text-right"><a :href="book.url" class="btn btn-ghost !min-h-9 !py-1 text-sm">Download</a></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <p class="relative mt-4 text-sm text-muted">
+      <p class="mt-3 text-sm text-muted">
         Put <code class="inline">gm2001.bin</code> next to the engine to use the opening book. On Linux
-        or macOS, <a href="#source" class="link font-normal">build Argus from source</a>.
+        or macOS, <a href="#source" class="link">build Argus from source</a>.
       </p>
     </section>
 
     <!-- Setting it up -->
-    <section class="mt-20 grid gap-12 lg:grid-cols-2">
+    <section class="mt-16 grid gap-12 lg:grid-cols-2">
       <div>
-        <p class="eyebrow">Setup</p>
-        <h2 class="mt-3 text-2xl font-bold tracking-tight">Use it in a chess GUI</h2>
-        <ol class="mt-8 space-y-0">
-          <li v-for="(step, index) in STEPS" :key="step" class="relative flex gap-4 pb-7 last:pb-0">
-            <span
-              v-if="index < STEPS.length - 1"
-              class="absolute top-9 bottom-1 left-[1.05rem] w-px bg-line-strong"
-              aria-hidden="true"
-            />
-            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface font-mono text-sm text-accent">
-              {{ index + 1 }}
-            </span>
-            <span class="pt-1.5 leading-relaxed text-fg-soft">{{ step }}</span>
-          </li>
+        <h2 class="text-2xl sm:text-3xl"><span class="secnum">2</span>Use it in a chess GUI</h2>
+        <ol class="mt-6 list-decimal space-y-3 pl-6 text-fg-soft marker:font-mono marker:text-sm marker:text-muted">
+          <li v-for="step in STEPS" :key="step" class="pl-1 leading-relaxed">{{ step }}</li>
         </ol>
-        <p class="mt-8 text-sm leading-relaxed text-muted">
+        <p class="mt-6 text-sm leading-relaxed text-muted">
           For perfect endgames, put Syzygy tablebase files in a <code class="inline">syzygy</code>
           folder next to the engine, or point <code class="inline">SyzygyPath</code> to them.
         </p>
       </div>
       <div>
-        <p class="eyebrow">Configuration</p>
-        <h2 class="mt-3 text-2xl font-bold tracking-tight">UCI options</h2>
-        <dl class="card mt-8 divide-y divide-line overflow-hidden">
-          <div v-for="option in OPTIONS" :key="option.name" class="grid gap-1 px-5 py-4 sm:grid-cols-[8.5rem_1fr]">
-            <dt class="font-mono text-sm font-semibold text-accent">{{ option.name }}</dt>
-            <dd class="text-sm text-fg-soft">{{ option.value }}</dd>
-          </div>
-        </dl>
+        <h2 class="text-2xl sm:text-3xl"><span class="secnum">3</span>UCI options</h2>
+        <table class="table-paper mt-6">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="option in OPTIONS" :key="option.name">
+              <td class="font-mono">{{ option.name }}</td>
+              <td class="text-fg-soft">{{ option.value }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
     <!-- From source -->
-    <section id="source" class="mt-20 grid scroll-mt-24 gap-8 lg:grid-cols-2 lg:items-center">
+    <section id="source" class="mt-16 grid scroll-mt-20 gap-8 lg:grid-cols-2">
       <div>
-        <p class="eyebrow">From source</p>
-        <h2 class="mt-3 text-2xl font-bold tracking-tight">Build it yourself</h2>
-        <p class="mt-4 leading-relaxed text-fg-soft">
+        <h2 class="text-2xl sm:text-3xl"><span class="secnum">4</span>Build from source</h2>
+        <p class="mt-4 max-w-prose leading-relaxed text-fg-soft">
           You need a C++17 compiler (GCC 15+ or Clang), CMake 3.16+ and Ninja. On Windows, use the
           MSYS2 UCRT64 terminal. The engine ends up in <code class="inline">build/</code>.
         </p>
@@ -150,38 +126,35 @@ cmake --build build`
     </section>
 
     <!-- Every version -->
-    <section class="mt-20">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="eyebrow">Archive</p>
-          <h2 class="mt-3 text-2xl font-bold tracking-tight">Every version</h2>
-        </div>
-        <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer" class="link">All releases on GitHub →</a>
+    <section class="mt-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="text-2xl sm:text-3xl"><span class="secnum">5</span>Every version</h2>
+        <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer" class="link text-sm">All releases on GitHub ↗</a>
       </div>
-      <div class="card mt-8 overflow-x-auto">
-        <table class="w-full min-w-[40rem] text-sm">
+      <div class="mt-6 overflow-x-auto">
+        <table class="table-paper min-w-[36rem]">
           <thead>
-            <tr class="border-b border-line text-left font-mono text-xs text-muted">
-              <th class="px-5 py-3 font-normal">version</th>
-              <th class="px-5 py-3 font-normal">released</th>
-              <th class="px-5 py-3 font-normal">strength</th>
-              <th class="px-5 py-3 text-right font-normal">download</th>
+            <tr>
+              <th>Version</th>
+              <th>Released</th>
+              <th class="num">Strength</th>
+              <th class="num">Download</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="version in VERSIONS" :key="version.tag" class="border-b border-line transition-colors last:border-0 hover:bg-surface-2/60">
-              <td class="px-5 py-3.5">
-                <span class="font-mono font-semibold">{{ version.tag }}</span>
+            <tr v-for="version in VERSIONS" :key="version.tag">
+              <td>
+                <span class="font-mono">{{ version.tag }}</span>
                 <span class="ml-3 text-fg-soft">{{ version.title }}</span>
               </td>
-              <td class="px-5 py-3.5 text-fg-soft">
+              <td class="text-fg-soft">
                 {{ version.release ? formatDate(version.release.publishedAt) : '–' }}
               </td>
-              <td class="px-5 py-3.5 font-mono" :class="version.sts ? 'text-fg' : 'text-muted'">
+              <td class="num" :class="version.sts ? 'text-fg' : 'text-muted'">
                 {{ version.sts ? `~${version.sts.elo}` : version.strength }}
               </td>
-              <td class="px-5 py-3.5 text-right">
-                <a v-if="engineAsset(version)" :href="engineAsset(version)!.url" class="link font-mono text-xs">
+              <td class="num">
+                <a v-if="engineAsset(version)" :href="engineAsset(version)!.url" class="link text-xs">
                   .exe · {{ formatSize(engineAsset(version)!.size) }}
                 </a>
               </td>

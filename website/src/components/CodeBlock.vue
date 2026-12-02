@@ -16,12 +16,12 @@ async function copy() {
 </script>
 
 <template>
-  <div class="card overflow-hidden">
+  <div class="card overflow-hidden !bg-surface">
     <div class="flex items-center justify-between border-b border-line px-4 py-1.5">
       <span class="font-mono text-xs text-muted">{{ label }}</span>
       <button
         type="button"
-        class="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-2.5 font-mono text-xs text-fg-soft transition-colors hover:bg-surface-2 hover:text-fg"
+        class="flex min-h-9 cursor-pointer items-center gap-1.5 px-2.5 font-mono text-xs text-fg-soft transition-colors hover:bg-surface-2 hover:text-fg"
         :aria-label="copied ? 'Copied' : 'Copy to clipboard'"
         @click="copy"
       >
@@ -35,6 +35,6 @@ async function copy() {
         {{ copied ? 'Copied' : 'Copy' }}
       </button>
     </div>
-    <pre class="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-fg-soft"><code>{{ code }}</code></pre>
+    <pre class="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-fg"><code>{{ code }}</code></pre>
   </div>
 </template>
